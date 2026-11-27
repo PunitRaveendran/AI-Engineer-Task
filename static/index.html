@@ -3,80 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WhatsApp Team Chat Analyzer</title>
+  <title>Team Chat Analyzer</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>WhatsApp Team Chat Analyzer</h1>
-        <p style="color: var(--muted); margin: 4px 0 0 0;" id="chat-source">Loading...</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CA</div>
+        <div>
+          <h1>Team Chat Analyzer</h1>
+          <div class="meta-row">
+            <span class="mono-pill" id="chat-source">Loading chat...</span>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span class="meta-text" id="chat-participants">&mdash;</span>
+          </div>
+        </div>
       </div>
-      <div>
-        <span class="badge" id="app-mode">Mode: Loading...</span>
-      </div>
-    </header>
 
-    <div class="card" style="margin-bottom: 24px;">
-      <h2>Upload / Switch Chat File</h2>
-      <div style="display: flex; gap: 12px; align-items: center;">
-        <input type="file" id="chat-file-input" accept=".txt" style="margin: 0; flex: 1;">
-        <button id="upload-btn" type="button">Upload &amp; Analyze</button>
+      <div class="topbar-actions">
+        <span class="mode-pill" id="app-mode">
+          <span class="mode-dot" aria-hidden="true"></span>
+          <span class="mode-label">Loading...</span>
+        </span>
+
+        <div class="upload-control">
+          <label class="file-picker" for="chat-file-input">
+            <input type="file" id="chat-file-input" accept=".txt">
+            <span id="file-picker-label">Choose .txt</span>
+          </label>
+          <button id="upload-btn" type="button" class="btn-secondary">Load Chat</button>
+        </div>
       </div>
     </div>
+    <div id="upload-status" class="status-banner" role="status" hidden></div>
+  </header>
 
-    <div class="grid">
-      <!-- Left Column: Q&A -->
-      <div>
-        <div class="card">
-          <h2>Ask a Question (Q&amp;A)</h2>
-          <form id="qa-form">
-            <input type="text" id="qa-question" placeholder="e.g. 'Who owns payments now?' or 'Demo day kab hai?'..." required>
-            <button type="submit" id="qa-submit-btn">Ask Question</button>
-          </form>
-          <div id="qa-result" style="margin-top: 20px; display: none;">
-            <h3 style="font-size: 15px; margin-bottom: 6px;">Answer</h3>
-            <p id="qa-answer" style="font-size: 16px; font-weight: 500; margin-top: 0;"></p>
-            <div id="qa-evidence-container">
-              <h4 style="font-size: 13px; color: var(--muted); margin: 12px 0 6px 0;">Evidence Citations</h4>
-              <div id="qa-evidence-list"></div>
-            </div>
-          </div>
+  <main class="workspace">
+    <section class="col-left">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Ask the Chat</h2>
+          <span class="panel-hint">Grounded answers with verbatim line citations</span>
         </div>
 
-        <div class="card" style="margin-top: 24px;">
-          <h2>Recent Messages</h2>
-          <div id="messages-list" style="max-height: 400px; overflow-y: auto; font-size: 13px;">
-            Loading messages...
+        <form id="qa-form" class="qa-form">
+          <input
+            type="text"
+            id="qa-question"
+            placeholder="Ask in English or Hinglish (e.g. Who owns what? What was finalized?)"
+            autocomplete="off"
+            required
+          >
+          <button type="submit" id="qa-submit-btn" class="btn-primary">Ask</button>
+        </form>
+
+        <div class="prompt-chips" aria-label="Suggested questions">
+          <button type="button" class="chip" data-q="What decisions were finalized?">Final decisions</button>
+          <button type="button" class="chip" data-q="Who owns what tasks?">Task owners</button>
+          <button type="button" class="chip" data-q="What is still unassigned or open?">Open items</button>
+          <button type="button" class="chip" data-q="What are the current deadlines?">Deadlines</button>
+        </div>
+
+        <div id="qa-result" class="qa-result" style="display: none;">
+          <div class="qa-result-head">
+            <span class="section-label">Answer</span>
+            <span id="qa-confidence" class="confidence-tag"></span>
+          </div>
+          <p id="qa-answer" class="qa-answer"></p>
+
+          <div id="qa-evidence-container" class="evidence-section">
+            <div class="section-label">Evidence</div>
+            <div id="qa-evidence-list" class="evidence-list"></div>
           </div>
         </div>
       </div>
 
-      <!-- Right Column: Project State -->
-      <div>
-        <div class="card">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Transcript</h2>
+          <input
+            type="search"
+            id="message-filter"
+            class="filter-input"
+            placeholder="Filter messages..."
+            aria-label="Filter transcript messages"
+          >
+        </div>
+        <div id="messages-list" class="messages-list">
+          Loading messages...
+        </div>
+      </div>
+    </section>
+
+    <section class="col-right">
+      <div class="panel state-panel">
+        <div class="panel-header">
           <h2>State of the Project</h2>
-          <div style="margin-bottom: 16px;">
-            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;">Current Decisions</h3>
-            <div id="decisions-list">Loading...</div>
-          </div>
-          <div style="margin-bottom: 16px;">
-            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;">Tasks &amp; Ownership</h3>
-            <div id="tasks-list">Loading...</div>
-          </div>
-          <div style="margin-bottom: 16px;">
-            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;">Open &amp; Unassigned Items</h3>
-            <div id="open-items-list">Loading...</div>
-          </div>
-          <div style="margin-bottom: 16px;">
-            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;">Deadlines</h3>
-            <div id="deadlines-list">Loading...</div>
-          </div>
+          <div class="state-stats" id="state-stats"></div>
+        </div>
+
+        <div class="state-section">
+          <div class="section-label">Decisions</div>
+          <div id="decisions-list" class="state-list">Loading...</div>
+        </div>
+
+        <div class="state-section">
+          <div class="section-label">Tasks &amp; Ownership</div>
+          <div id="tasks-list" class="state-list">Loading...</div>
+        </div>
+
+        <div class="state-section">
+          <div class="section-label">Open &amp; Unassigned</div>
+          <div id="open-items-list" class="state-list">Loading...</div>
+        </div>
+
+        <div class="state-section">
+          <div class="section-label">Deadlines</div>
+          <div id="deadlines-list" class="state-list">Loading...</div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script src="/static/app.js"></script>
 </body>
