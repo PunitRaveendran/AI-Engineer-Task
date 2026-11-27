@@ -232,6 +232,11 @@ _FINALIZED_QUERY_RE = re.compile(
     r"\b(?:final|finalized|finalise|finalize|decided|chosen|choose|picked|settled|agreed|confirmed)\b",
     re.IGNORECASE,
 )
+_PROJECT_OVERVIEW_RE = re.compile(
+    r"\b(?:what|kya)\b.*\b(?:project|idea|app|group|building|making|bana)\b|"
+    r"\b(?:project|idea)\b.*\b(?:what|kya|about)\b",
+    re.IGNORECASE,
+)
 
 
 def _abstained_response(question: str, mode: Literal["llm", "offline"]) -> QAResponse:
@@ -573,6 +578,51 @@ def _match_state_answer(
     return None
 
 
+def _match_project_overview(
+    question: str,
+    chat: ParsedChat,
+    factual: list[ChatMessage],
+) -> Optional[QAResponse]:
+    if not factual:
+        return None
+    group_name = None
+    for m in chat.messages:
+        if m.msg_type == "system":
+            match = re.search(r'created group\s+"([^"]+)"', m.text)
+            if match:
+                group_name = match.group(1).strip()
+                break
+
+    early = factual[:10]
+    intro_msgs = [
+        m
+        for m in early
+        if re.search(
+            r"\b(?:project|idea|marketplace|app|platform|build|building|hackathon|fest|final year|portal|system)\b",
+            m.text,
+            re.IGNORECASE,
+        )
+    ]
+    if not intro_msgs:
+        intro_msgs = [m for m in early if len(tokenize_raw(m.text)) >= 5][:2]
+    if not intro_msgs:
+        return None
+
+    chosen = intro_msgs[:2]
+    snippets = [f"{m.sender}: {_resolve_main_pronoun(m.text.strip(), m.sender or '')}" for m in chosen]
+    prefix = f"Group: {group_name} — " if group_name else ""
+    answer = prefix + " | ".join(snippets)
+    evidence = [make_evidence_ref(m) for m in chosen]
+    return QAResponse(
+        question=question,
+        answer=answer,
+        abstained=False,
+        evidence=evidence,
+        confidence="medium",
+        mode="offline",
+    )
+
+
 def _answer_offline(chat: ParsedChat, question: str) -> QAResponse:
     retrieval = retrieve_context(chat, question)
     factual = retrieval.messages
@@ -582,6 +632,11 @@ def _answer_offline(chat: ParsedChat, question: str) -> QAResponse:
     intent = _classify_intent(question)
     focus_terms = _extract_focus_terms(question)
     state = _extract_offline_state(chat)
+
+    if (not focus_terms or set(focus_terms) <= {"idea", "app", "group"}) and _PROJECT_OVERVIEW_RE.search(question):
+        overview = _match_project_overview(question, chat, factual)
+        if overview is not None:
+            return verify_qa_response(overview, chat)
 
     if not _passes_grounding_guard(question, intent, focus_terms, factual, chat, state):
         return _abstained_response(question, "offline")
