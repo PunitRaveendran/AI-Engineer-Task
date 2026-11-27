@@ -1,0 +1,24 @@
+14/11/26, 7:10 PM - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them. Tap to learn more.
+14/11/26, 7:10 PM - Siddharth created group "PayPulse Hackathon"
+14/11/26, 7:10 PM - Siddharth added you
+14/11/26, 7:15 PM - Varun: database ke liye MongoDB lete hain, schema flexible rahega
+14/11/26, 7:17 PM - Neha: ok MongoDB fine for now
+14/11/26, 8:10 PM - Siddharth: Task split kar lete hain:
+Neha - merchant dashboard UI
+Varun - KYC module
+Tanya - transaction webhook API
+Main - pitch deck
+14/11/26, 8:12 PM - Tanya: webhook API samajh aa gaya, start karti hoon
+14/11/26, 8:20 PM - Neha: Reminder: pitch demo 18 Nov ko hai
+15/11/26, 11:30 AM - Varun: yaar kal mera college viva hai, main overloaded hoon. KYC module Tanya le sakti hai?
+15/11/26, 11:35 AM - Tanya: haan main le leti hoon. KYC module ab mere paas hai
+15/11/26, 9:00 PM - Neha: <Media omitted>
+15/11/26, 9:01 PM - Neha: checkout wireframe bheja hai, review karo
+15/11/26, 9:15 PM - Varun: sandbox API key bhej raha hoon
+15/11/26, 9:16 PM - Varun: This message was deleted
+16/11/26, 10:05 AM - Tanya: MongoDB mein transaction rollback issue aa raha hai
+16/11/26, 10:08 AM - Siddharth: MongoDB drop, PostgreSQL final karte hain. ACID chahiye
+16/11/26, 10:10 AM - Varun: agreed, PostgreSQL final
+16/11/26, 2:45 PM - Siddharth: Organizers ne pitch demo postpone kar diya, 18 Nov nahi ab 21 Nov final date hai
+16/11/26, 3:00 PM - Neha: load testing ka kya? abhi bhi koi nahi le raha
+16/11/26, 3:05 PM - Varun: load testing unassigned hai, baad mein dekhte hain

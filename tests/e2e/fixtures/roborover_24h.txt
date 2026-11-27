@@ -1,0 +1,18 @@
+05/10/2026, 14:00 - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them. Tap to learn more.
+05/10/2026, 14:00 - Raghav created group "RoboRover Lab"
+05/10/2026, 14:10 - Harsh: microcontroller ESP32 use karte hain
+05/10/2026, 14:15 - Raghav: ok ESP32 final
+07/10/2026, 16:00 - Simran: ESP32 mein memory kam pad rahi hai, STM32 pe switch karein?
+07/10/2026, 16:05 - Raghav: haan ESP32 drop, STM32 final
+08/10/2026, 17:30 - Raghav: Hardware tasks divide karte hain:
+Simran - LIDAR driver
+Harsh - motor controller firmware
+Nidhi - chassis CAD design
+Main - PCB soldering
+10/10/2026, 11:20 - Harsh: STM32 mein WiFi module missing hai, ESP32-S3 best rahega
+10/10/2026, 11:25 - Raghav: ok STM32 drop, ESP32-S3 final microcontroller
+12/10/2026, 19:15 - Simran: LIDAR driver ho gaya, merged to main branch
+14/10/2026, 18:40 - Nidhi: waterproof casing abhi bhi unassigned hai, koi aur le lo
+14/10/2026, 18:45 - Raghav: abhi koi nahi le raha waterproof casing
+15/10/2026, 20:10 - Harsh: battery vendor ka naam aur quote bhej raha hoon
+15/10/2026, 20:11 - Harsh: This message was deleted
