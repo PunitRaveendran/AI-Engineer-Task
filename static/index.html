@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Team Chat Analyzer</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>WhatsApp Team Chat Analyzer</h1>
+        <p style="color: var(--muted); margin: 4px 0 0 0;" id="chat-source">Loading...</p>
+      </div>
+      <div>
+        <span class="badge" id="app-mode">Mode: Loading...</span>
+      </div>
+    </header>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h2>Upload / Switch Chat File</h2>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <input type="file" id="chat-file-input" accept=".txt" style="margin: 0; flex: 1;">
+        <button id="upload-btn" type="button">Upload &amp; Analyze</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left Column: Q&A -->
+      <div>
+        <div class="card">
+          <h2>Ask a Question (Q&amp;A)</h2>
+          <form id="qa-form">
+            <input type="text" id="qa-question" placeholder="e.g. 'Who owns payments now?' or 'Demo day kab hai?'..." required>
+            <button type="submit" id="qa-submit-btn">Ask Question</button>
+          </form>
+          <div id="qa-result" style="margin-top: 20px; display: none;">
+            <h3 style="font-size: 15px; margin-bottom: 6px;">Answer</h3>
+            <p id="qa-answer" style="font-size: 16px; font-weight: 500; margin-top: 0;"></p>
+            <div id="qa-evidence-container">
+              <h4 style="font-size: 13px; color: var(--muted); margin: 12px 0 6px 0;">Evidence Citations</h4>
+              <div id="qa-evidence-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 24px;">
+          <h2>Recent Messages</h2>
+          <div id="messages-list" style="max-height: 400px; overflow-y: auto; font-size: 13px;">
+            Loading messages...
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Project State -->
+      <div>
+        <div class="card">
+          <h2>State of the Project</h2>
+          <div style="margin-bottom: 16px;">
+            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;">Current Decisions</h3>
+            <div id="decisions-list">Loading...</div>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;">Tasks &amp; Ownership</h3>
+            <div id="tasks-list">Loading...</div>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;">Open &amp; Unassigned Items</h3>
+            <div id="open-items-list">Loading...</div>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px;">Deadlines</h3>
+            <div id="deadlines-list">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
