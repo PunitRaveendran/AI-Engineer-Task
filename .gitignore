@@ -1,0 +1,19 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Virtual environments
+.venv/
+venv/
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
