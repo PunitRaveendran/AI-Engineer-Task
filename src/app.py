@@ -34,6 +34,12 @@ class QARequest(BaseModel):
     question: str
 
 
+class LoadResponse(BaseModel):
+    """Combined response returned by /api/load and /api/upload."""
+    chat: ParsedChatSummary
+    state: ProjectState
+
+
 class AppState:
     def __init__(self, chat_path: Optional[str] = None):
         self.chat_path: str = chat_path or str(REPO_ROOT / "data" / "team_chat.txt")
@@ -48,7 +54,7 @@ class AppState:
             self.parsed_chat = parse_chat_file(str(p))
             self.project_state = extract_project_state(self.parsed_chat, self.llm_client)
 
-    def load_from_path(self, path_str: str) -> ParsedChatSummary:
+    def load_from_path(self, path_str: str) -> LoadResponse:
         p = Path(path_str)
         if not p.is_absolute():
             p = REPO_ROOT / p
@@ -60,18 +66,24 @@ class AppState:
             self.chat_path = str(p)
             self.parsed_chat = new_chat
             self.project_state = new_state
-            return ParsedChatSummary.from_parsed_chat(new_chat)
+            return LoadResponse(
+                chat=ParsedChatSummary.from_parsed_chat(new_chat),
+                state=new_state,
+            )
         except Exception as e:
             raise HTTPException(status_code=400, detail=f"Failed to parse chat: {e}")
 
-    def load_from_text(self, text: str, source_name: str) -> ParsedChatSummary:
+    def load_from_text(self, text: str, source_name: str) -> LoadResponse:
         try:
             new_chat = parse_chat_text(text, source_name=source_name)
             new_state = extract_project_state(new_chat, self.llm_client)
             self.chat_path = source_name
             self.parsed_chat = new_chat
             self.project_state = new_state
-            return ParsedChatSummary.from_parsed_chat(new_chat)
+            return LoadResponse(
+                chat=ParsedChatSummary.from_parsed_chat(new_chat),
+                state=new_state,
+            )
         except Exception as e:
             raise HTTPException(status_code=400, detail=f"Failed to parse chat: {e}")
 
@@ -127,13 +139,13 @@ def create_app(chat_path: Optional[str] = None) -> FastAPI:
         res = answer_question(state.parsed_chat, req.question.strip(), state.llm_client)
         return res
 
-    @app.post("/api/load", response_model=ParsedChatSummary)
+    @app.post("/api/load", response_model=LoadResponse)
     def load_chat(req: LoadRequest):
         if not req.path or not req.path.strip():
             raise HTTPException(status_code=400, detail="Path cannot be empty")
         return state.load_from_path(req.path.strip())
 
-    @app.post("/api/upload", response_model=ParsedChatSummary)
+    @app.post("/api/upload", response_model=LoadResponse)
     async def upload_chat(file: UploadFile = File(...)):
         content = await file.read()
         try:
