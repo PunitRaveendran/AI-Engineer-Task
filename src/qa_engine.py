@@ -84,6 +84,8 @@ _INTENT_FILLER_TOKENS: frozenset[str] = frozenset(
         "handle",
         "doing",
         "working",
+        "work",
+        "kaam",
         "taking",
         "took",
         "make",
@@ -123,7 +125,15 @@ _INTENT_FILLER_TOKENS: frozenset[str] = frozenset(
         "latest",
         "current",
         "original",
+        "originally",
         "previous",
+        "previously",
+        "earlier",
+        "initially",
+        "using",
+        "switch",
+        "switched",
+        "reason",
         "going",
         "come",
         "coming",
@@ -478,7 +488,33 @@ def _match_state_answer(
                 mode="offline",
             )
 
-    if intent in ("DECISION", "FACT_OR_REASON"):
+    q_toks = set(normalize_hinglish_tokens(question, include_stopwords=True))
+    is_why_or_earlier = bool(q_toks & {"why", "kyun", "kyu", "reason", "earlier", "before", "pehle", "previous", "originally"})
+
+    if intent == "FACT_OR_REASON" and not is_why_or_earlier and q_concepts:
+        # Check if asking what tasks a specific participant owns / is working on
+        if q_toks & {"working", "work", "kaam", "tasks", "task", "owns", "own", "handling", "handle", "assigned"}:
+            matched_participant = None
+            for p in chat.participants:
+                p_first = p.strip().split()[0].lower()
+                if p.lower() in q_toks or p_first in q_toks:
+                    matched_participant = p
+                    break
+            if matched_participant is not None:
+                owned_tasks = [t for t in state.tasks if t.owner == matched_participant]
+                if owned_tasks:
+                    summary = "; ".join(f"{t.task} ({t.status})" for t in owned_tasks)
+                    refs = [ref for t in owned_tasks for ref in t.evidence[-1:]]
+                    return QAResponse(
+                        question=question,
+                        answer=f"{matched_participant} owns: {summary}.",
+                        abstained=False,
+                        evidence=refs,
+                        confidence="high",
+                        mode="offline",
+                    )
+
+    if intent == "DECISION" or (intent == "FACT_OR_REASON" and not is_why_or_earlier):
         best_dec = None
         best_hits = 0
         if q_concepts:

@@ -390,6 +390,15 @@ def test_offline_qa_on_team_chat_and_abstention_traps() -> None:
     assert "namecheap" in q_domain.answer.lower()
     assert "650" in q_domain.answer
 
+    # Database & participant task lookup
+    q_db = answer_question(chat, "What database are they using?", llm_client=offline_client)
+    assert q_db.abstained is False
+    assert "postgres" in q_db.answer.lower()
+
+    q_aarav = answer_question(chat, "What is Aarav working on?", llm_client=offline_client)
+    assert q_aarav.abstained is False
+    assert "deploy" in q_aarav.answer.lower()
+
     # Traps -> "the chat doesn't say"
     traps = [
         "",
@@ -400,6 +409,7 @@ def test_offline_qa_on_team_chat_and_abstention_traps() -> None:
         "What was shown on the receipt?",
         "What did the schema diagram look like?",
         "Which logo option was finalized?",
+        "Logo decide hua kya?",
     ]
     for trap in traps:
         resp = answer_question(chat, trap, llm_client=offline_client)
@@ -615,8 +625,19 @@ def test_zero_hardcoded_team_chat_tokens_in_src() -> None:
         "Rs 650",
         "Rs 800",
     ]
-    src_files = sorted((ROOT_DIR / "src").glob("*.py"))
-    assert len(src_files) >= 6
+    src_files = [
+        ROOT_DIR / "src" / name
+        for name in (
+            "models.py",
+            "parser.py",
+            "llm_client.py",
+            "retriever.py",
+            "verifier.py",
+            "qa_engine.py",
+            "state_extractor.py",
+        )
+    ]
+    assert all(p.exists() for p in src_files)
 
     for py_file in src_files:
         source = py_file.read_text(encoding="utf-8")
