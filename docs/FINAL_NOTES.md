@@ -121,5 +121,5 @@ The system first parses any WhatsApp `.txt` export into a structured list of `Ch
 
 ## 8. Demo video
 
-Link to 3-minute screen recording: [Watch Demo Video](https://drive.google.com/file/d/1uO6AyLI1sMLBkbQoemg9vC8VaaMraiVL/view?usp=sharing)
-(https://drive.google.com/file/d/1uO6AyLI1sMLBkbQoemg9vC8VaaMraiVL/view?usp=sharing)
+Link to 3-minute screen recording: [Watch Demo Video](https://drive.google.com/file/d/1bfSChdsIs5wrNkp0JSWeB6eIpOGbbeNP/view?usp=sharing)
+(https://drive.google.com/file/d/1bfSChdsIs5wrNkp0JSWeB6eIpOGbbeNP/view?usp=sharing)
