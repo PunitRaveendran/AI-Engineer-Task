@@ -241,6 +241,12 @@ document.getElementById('upload-btn').addEventListener('click', async () => {
     showUploadStatus('Choose a .txt WhatsApp export first.', true);
     return;
   }
+  const btn = document.getElementById('upload-btn');
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Parsing & Analyzing...';
+  showUploadStatus('Analyzing chat file... Please wait a few seconds.');
+
   const formData = new FormData();
   formData.append('file', input.files[0]);
   try {
@@ -257,6 +263,9 @@ document.getElementById('upload-btn').addEventListener('click', async () => {
     }
   } catch (err) {
     showUploadStatus('Upload failed: ' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
   }
 });
 
